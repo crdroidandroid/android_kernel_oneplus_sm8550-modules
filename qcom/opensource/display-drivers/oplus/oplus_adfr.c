@@ -5916,11 +5916,6 @@ ssize_t oplus_adfr_set_test_te_attr(struct kobject *obj,
 		return count;
 	}
 
-	if (!oplus_adfr_is_supported(p_oplus_adfr_params)) {
-		ADFR_ERR("adfr is not supported\n");
-		return count;
-	}
-
 	if (!gpio_is_valid(p_oplus_adfr_params->test_te.gpio)) {
 		ADFR_ERR("test te gpio is invalid, should not set test te\n");
 		return count;
@@ -5970,11 +5965,6 @@ ssize_t oplus_adfr_get_test_te_attr(struct kobject *obj,
 		return -EINVAL;
 	}
 
-	if (!oplus_adfr_is_supported(p_oplus_adfr_params)) {
-		ADFR_ERR("adfr is not supported\n");
-		return -EINVAL;
-	}
-
 	if (!display->panel->cur_mode) {
 		ADFR_ERR("invalid cur_mode param\n");
 		return -EINVAL;
@@ -5982,14 +5972,14 @@ ssize_t oplus_adfr_get_test_te_attr(struct kobject *obj,
 
 	OPLUS_ADFR_TRACE_BEGIN("oplus_adfr_get_test_te_attr");
 
-	if (!gpio_is_valid(p_oplus_adfr_params->test_te.gpio)) {
+	if (!oplus_adfr_is_supported(p_oplus_adfr_params)
+			|| !gpio_is_valid(p_oplus_adfr_params->test_te.gpio)) {
 		refresh_rate = display->panel->cur_mode->timing.refresh_rate;
-		ADFR_INFO("test te gpio is invalid, use current timing refresh rate\n");
 	} else {
 		refresh_rate = p_oplus_adfr_params->test_te.refresh_rate;
 	}
 
-	ADFR_INFO("oplus_adfr_test_te_refresh_rate:%u\n", refresh_rate);
+	ADFR_DEBUG("oplus_adfr_test_te_refresh_rate:%u\n", refresh_rate);
 
 	OPLUS_ADFR_TRACE_END("oplus_adfr_get_test_te_attr");
 
