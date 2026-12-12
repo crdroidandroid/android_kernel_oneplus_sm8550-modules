@@ -5555,7 +5555,9 @@ end:
 ssize_t oplus_adfr_set_config_attr(struct kobject *obj,
 	struct kobj_attribute *attr, const char *buf, size_t count)
 {
+	int rc = 0;
 	unsigned int config = 0;
+	unsigned int refresh_rate = 120;
 	struct dsi_display *display = oplus_display_get_current_display();
 	struct oplus_adfr_params *p_oplus_adfr_params = NULL;
 
@@ -5582,6 +5584,18 @@ ssize_t oplus_adfr_set_config_attr(struct kobject *obj,
 	OPLUS_ADFR_TRACE_BEGIN("oplus_adfr_set_adfr_config_attr");
 
 	sscanf(buf, "%x", &config);
+
+	if (oplus_adfr_is_supported(p_oplus_adfr_params) && !(config & OPLUS_ADFR_CONFIG_GLOBAL)
+			&& display->panel->cur_mode) {
+		refresh_rate = display->panel->cur_mode->timing.refresh_rate;
+		p_oplus_adfr_params->idle_mode = OPLUS_ADFR_IDLE_OFF;
+		p_oplus_adfr_params->sa_min_fps = refresh_rate;
+		p_oplus_adfr_params->sa_min_fps_updated = false;
+		rc = oplus_adfr_min_fps_update(display, refresh_rate);
+		if (rc) {
+			ADFR_ERR("failed to restore min fps %u, rc=%d\n", refresh_rate, rc);
+		}
+	}
 
 	p_oplus_adfr_params->config = config;
 	if (config & OPLUS_ADFR_CONFIG_GLOBAL) {
